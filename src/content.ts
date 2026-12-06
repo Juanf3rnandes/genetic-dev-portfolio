@@ -157,7 +157,7 @@ export const about = {
     ],
     [
       { pt: 'Formação', en: 'Education' },
-      { pt: 'ADS · Universidade São Judas Tadeu (2024)', en: 'Systems Analysis & Development · São Judas Tadeu University (2024)' },
+      { pt: 'ADS · Universidade São Judas  Tadeu (2024)', en: 'Systems Analysis & Development · São Judas Tadeu University (2024)' },
     ],
     [
       { pt: 'Aberto a', en: 'Open to' },

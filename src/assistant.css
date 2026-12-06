@@ -1,0 +1,352 @@
+/* ---------- widget do assistente (ver ui/assistant.ts) ----------
+ * Usa as variáveis do fenótipo (--accent, --surface…), então acompanha o GA.
+ * Canto inferior direito: a pílula de deriva fica no esquerdo.
+ */
+.chat {
+  --chat-cut: var(--cut-sm, 8px);
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+/* ---------- botão flutuante ---------- */
+.chat-fab {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border: 0;
+  cursor: pointer;
+  color: var(--accent-ink);
+  background: var(--accent);
+  box-shadow: 0 0 24px var(--glow-soft, transparent);
+  clip-path: polygon(var(--chat-cut) 0, 100% 0, 100% calc(100% - var(--chat-cut)), calc(100% - var(--chat-cut)) 100%, 0 100%, 0 var(--chat-cut));
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+.chat-fab:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+}
+.chat-fab:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+.chat-fab-ico {
+  font-weight: 700;
+}
+.chat-fab-ico b {
+  animation: chat-blink 1.1s steps(1) infinite;
+}
+.chat.open .chat-fab-label::after {
+  content: ' ×';
+}
+
+/* ---------- janela ---------- */
+.chat-panel {
+  width: min(380px, calc(100vw - 32px));
+  height: min(560px, calc(100dvh - 110px));
+  display: flex;
+  flex-direction: column;
+  /* --surface pode ser translúcida em alguns genomas: o --bg embaixo garante fundo sólido */
+  background: linear-gradient(var(--surface), var(--surface)), var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line-strong), 0 20px 60px rgba(0, 0, 0, 0.45);
+  clip-path: polygon(var(--chat-cut) 0, 100% 0, 100% calc(100% - var(--chat-cut)), calc(100% - var(--chat-cut)) 100%, 0 100%, 0 var(--chat-cut));
+  transform-origin: bottom right;
+  animation: chat-pop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.chat-panel[hidden] {
+  display: none;
+}
+
+.chat-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 14px 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+/* avatar: núcleo que pulsa (mais rápido enquanto pensa) */
+.chat-avatar {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.chat-avatar i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+}
+.chat-avatar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid var(--accent);
+  animation: chat-ring 2.4s ease-out infinite;
+}
+.chat.busy .chat-avatar::before {
+  animation-duration: 0.9s;
+}
+.chat-id {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.chat-title {
+  font-size: 13px;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.chat-status {
+  font-size: 10px;
+  color: var(--muted);
+}
+.chat-x {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.chat-x:hover {
+  color: var(--text);
+}
+
+/* ---------- mensagens ---------- */
+.chat-log {
+  list-style: none;
+  margin: 0;
+  padding: 16px;
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.chat-msg {
+  max-width: 85%;
+  padding: 10px 13px;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  animation: chat-in 0.25s ease-out;
+}
+.chat-bot {
+  align-self: flex-start;
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  border-left: 2px solid var(--accent);
+}
+.chat-user {
+  align-self: flex-end;
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+.chat-error {
+  border-left-color: #ff7a8f;
+  color: var(--muted);
+}
+/* cursor piscando enquanto a resposta é "digitada" */
+.chat-writing {
+  cursor: pointer;
+}
+.chat-writing::after {
+  content: '▍';
+  margin-left: 1px;
+  color: var(--accent);
+  animation: chat-blink 0.8s steps(1) infinite;
+}
+
+/* "digitando": três pontos em onda */
+.chat-typing {
+  display: inline-flex;
+  gap: 5px;
+  padding: 14px 16px;
+}
+.chat-typing i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: chat-dot 1.2s ease-in-out infinite;
+}
+.chat-typing i:nth-of-type(2) {
+  animation-delay: 0.15s;
+}
+.chat-typing i:nth-of-type(3) {
+  animation-delay: 0.3s;
+}
+.chat-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- sugestões ---------- */
+.chat-suggest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 16px 10px;
+}
+.chat-suggest:empty {
+  display: none;
+}
+.chat-chip {
+  padding: 6px 10px;
+  border: 0;
+  cursor: pointer;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+  background: none;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+  transition: background 0.2s ease;
+}
+.chat-chip:hover {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+/* ---------- campo ---------- */
+.chat-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid var(--line);
+}
+.chat-form textarea {
+  flex: 1;
+  resize: none;
+  max-height: 120px;
+  padding: 10px 12px;
+  border: 0;
+  outline: 0;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  transition: box-shadow 0.2s ease;
+}
+.chat-form textarea:focus {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.chat-form textarea::placeholder {
+  color: var(--muted);
+}
+.chat-send {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 0;
+  cursor: pointer;
+  background: var(--accent);
+  transition: opacity 0.2s ease, transform 0.15s ease;
+}
+.chat-send svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--accent-ink);
+  stroke-width: 2.2;
+  stroke-linecap: square;
+}
+.chat-send:not(:disabled):hover {
+  transform: translateX(2px);
+}
+.chat-send:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* ---------- animações ---------- */
+@keyframes chat-pop {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+}
+@keyframes chat-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes chat-dot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.35;
+  }
+  30% {
+    transform: translateY(-5px);
+    opacity: 1;
+  }
+}
+@keyframes chat-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes chat-ring {
+  from {
+    transform: scale(0.45);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+}
+
+/* celular: janela ocupa a largura toda */
+@media (max-width: 560px) {
+  .chat {
+    right: 12px;
+    bottom: 12px;
+  }
+  .chat-panel {
+    width: calc(100vw - 24px);
+    height: calc(100dvh - 96px);
+  }
+  .chat-fab-label {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-panel,
+  .chat-msg,
+  .chat-fab-ico b,
+  .chat-avatar::before,
+  .chat-typing i {
+    animation: none;
+  }
+  .chat-typing i {
+    opacity: 0.7;
+  }
+}

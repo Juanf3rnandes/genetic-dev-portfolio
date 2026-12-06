@@ -23,6 +23,8 @@ import { initNotes, rerenderNote } from './projects/notes';
 import './ux.css';
 import './compat.css';
 import './career.css';
+import './assistant.css';
+import { initAssistant } from './ui/assistant';
 import { bumpProject, renderDynamic, renderGenome, renderLive, renderStatic, toast } from './ui/render';
 
 // Genes que reorganizam a página inteira: nunca mudam durante o uso (só entre visitas).
@@ -153,6 +155,7 @@ async function boot(): Promise<void> {
   renderDynamic(evo, null);
 
   initDebug(() => organism, () => drift.progress, () => evo.current.id);
+  initAssistant();
 
   // troca de idioma: textos fixos já foram trocados pelo i18n; aqui re-renderiza o resto
   onLangChange(() => {
