@@ -1,4 +1,4 @@
-// Deploy no Cloudflare Workers como site estático (só a pasta dist/, sem código de servidor).
+// Deploy no Cloudflare Workers: site estático (dist/) + Worker em server/index.ts para /api/*.
 // O build continua sendo `npm run build`; o Cloudflare só publica o resultado.
 // Os headers (cache, segurança) ficam em public/_headers.
 {
@@ -7,7 +7,12 @@
   "compatibility_date": "2026-11-13",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    // /api/* vai direto pro Worker (senão o Cloudflare devolve a página 404 antes)
+    "run_worker_first": ["/api/*"],
     // as rotas do site são por hash (#/case/…, #/notes/…), então não precisa de fallback de SPA
     "not_found_handling": "404-page"
-  }
+  },
+  "main": "server/index.ts",
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }]
 }
