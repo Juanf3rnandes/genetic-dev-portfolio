@@ -14,5 +14,7 @@
     "not_found_handling": "404-page"
   },
   "main": "server/index.ts",
+  // logs do Worker (console.error) ficam visíveis no painel: Workers → Observability
+  "observability": { "enabled": true },
   "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }]
 }
